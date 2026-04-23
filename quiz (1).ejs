@@ -1,0 +1,68 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Word Quiz</title>
+    <style>
+        .correct {
+            color: green;
+            font-weight: bold;
+        }
+
+        .incorrect {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<%
+    let randomIndex = parseInt(Math.random() * chosenWords.length);
+    let chosenWord = chosenWords[randomIndex];
+    let [correctWord, correctPart, correctDef] = chosenWord.split('\t');
+%>
+
+<h1>Word Quiz!</h1>
+
+<p><strong>Score:</strong> <%= score %> / <%= total %></p>
+
+<h2><%= correctWord %> - <%= correctPart %></h2>
+
+<% if (!showAnswer) { %>
+    <form action="" method="post">
+        <ol>
+            <% for (let currentWord of chosenWords) { 
+                let [word, part, def] = currentWord.split('\t');
+            %>
+                <li>
+                    <label>
+                        <input type="radio" name="userChoice" value="<%= def %>" required>
+                        <%= def %>
+                    </label>
+                </li>
+            <% } %>
+        </ol>
+
+        <input type="hidden" name="correctDef" value="<%= correctDef %>">
+        <input type="hidden" name="score" value="<%= score %>">
+        <input type="hidden" name="total" value="<%= total %>">
+        <input type="hidden" name="chosenWords" value='<%- JSON.stringify(chosenWords) %>'>
+
+        <input type="submit" value="Submit Answer!">
+    </form>
+<% } else { %>
+    <% if (result === 'Correct!') { %>
+        <p class="correct"><%= result %></p>
+    <% } else { %>
+        <p class="incorrect"><%= result %></p>
+        <p><strong>Correct definition:</strong> <%= correctDef %></p>
+    <% } %>
+
+    <form action="" method="post">
+        <input type="hidden" name="score" value="<%= score %>">
+        <input type="hidden" name="total" value="<%= total %>">
+        <input type="hidden" name="next" value="1">
+        <input type="submit" value="Next Question">
+    </form>
+<% } %>
+</body>
+</html>
